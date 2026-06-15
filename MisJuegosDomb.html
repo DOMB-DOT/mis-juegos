@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>🎮 Mis Juegos DOMB</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body {
+      font-family: -apple-system, 'Segoe UI', sans-serif;
+      background: #0f0f1a;
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* ── SCREENS ── */
+    .screen { display:none; flex-direction:column; min-height:100vh; }
+    .screen.active { display:flex; }
+
+    /* ── WELCOME ── */
+    #screen-welcome {
+      background: linear-gradient(160deg, #0f0f1a 0%, #1a1040 50%, #0f1a2e 100%);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .logo-area { text-align:center; margin-bottom:32px; }
+    .logo-icon { font-size:72px; display:block; margin-bottom:8px; }
+    .logo-title { font-size:26px; font-weight:900; letter-spacing:1px;
+      background: linear-gradient(90deg,#e94560,#a855f7);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .logo-sub { font-size:13px; color:#666; margin-top:4px; }
+
+    .welcome-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 24px;
+      padding: 28px 22px;
+      width: 100%; max-width: 380px;
+    }
+    .field-label { font-size:12px; color:#888; margin-bottom:6px; display:block; text-transform:uppercase; letter-spacing:.8px; }
+    .field-input {
+      width:100%; padding:14px 16px; border-radius:14px;
+      border: 1.5px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.06);
+      color:#fff; font-size:17px; outline:none;
+      transition: border-color .2s;
+    }
+    .field-input:focus { border-color:#a855f7; }
+    .field-input::placeholder { color:#444; }
+    .mb16 { margin-bottom:16px; }
+    .mb12 { margin-bottom:12px; }
+    .mb8  { margin-bottom:8px; }
+    .divider { text-align:center; color:#444; font-size:13px; margin:14px 0; }
+
+    .btn {
+      width:100%; padding:16px; border-radius:14px; border:none;
+      font-size:16px; font-weight:700; cursor:pointer;
+      transition: transform .15s, opacity .15s;
+      display:flex; align-items:center; justify-content:center; gap:8px;
+    }
+    .btn:active { transform:scale(.96); }
+    .btn-primary { background: linear-gradient(135deg,#e94560,#c2185b); color:#fff; }
+    .btn-ghost { background:rgba(255,255,255,0.07); color:#ccc; border:1.5px solid rgba(255,255,255,0.12); }
+    .btn-purple { background: linear-gradient(135deg,#7c3aed,#a855f7); color:#fff; }
+    .btn-sm { padding:11px 16px; font-size:14px; border-radius:12px; }
+
+    /* ── LOBBY ── */
+    #screen-lobby { background:#0f0f1a; }
+
+    .top-bar {
+      display:flex; align-items:center; gap:12px;
+      padding:14px 18px;
+      background:rgba(255,255,255,0.03);
+      border-bottom:1px solid rgba(255,255,255,0.07);
+    }
+    .back-btn {
+      background:rgba(255,255,255,0.08); border:none; color:#fff;
+      width:38px; height:38px; border-radius:12px;
+      font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    }
+    .top-title { font-size:17px; font-weight:700; flex:1; }
+
+    .code-box {
+      margin:18px; padding:18px 20px;
+      background: rgba(233,69,96,0.1);
+      border:2px dashed rgba(233,69,96,0.4);
+      border-radius:18px; text-align:center;
+    }
+    .code-label { font-size:11px; color:#e94560; text-transform:uppercase; letter-spacing:2px; margin-bottom:6px; }
+    .code-number { font-size:52px; font-weight:900; letter-spacing:10px; color:#fff; line-height:1; }
+    .code-hint { font-size:12px; color:#555; margin-top:8px; }
+
+    .section-label { font-size:11px; color:#555; text-transform:uppercase; letter-spacing:1px; margin-bottom:10px; }
+
+    .players-wrap { padding:0 18px; }
+    .player-row {
+      display:flex; align-items:center; gap:12px;
+      padding:12px 14px; background:rgba(255,255,255,0.04);
+      border-radius:14px; margin-bottom:8px;
+      border:1.5px solid rgba(255,255,255,0.06);
+    }
+    .p-avatar { font-size:26px; }
+    .p-name { flex:1; font-size:15px; font-weight:600; }
+    .p-badge {
+      font-size:10px; padding:3px 9px; border-radius:20px;
+      background:rgba(168,85,247,0.25); color:#a855f7; font-weight:700;
+    }
+    .p-you { color:#888; font-size:11px; }
+    .p-waiting { color:#444; font-size:13px; font-style:italic; }
+
+    .games-wrap { padding:0 18px; }
+    .games-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .game-btn {
+      background:rgba(255,255,255,0.04); border:2px solid rgba(255,255,255,0.08);
+      border-radius:16px; padding:16px 10px; text-align:center; cursor:pointer;
+      transition: all .2s;
+    }
+    .game-btn:active { transform:scale(.95); }
+    .game-btn.selected { border-color:#a855f7; background:rgba(168,85,247,0.12); }
+    .game-btn-icon { font-size:34px; margin-bottom:6px; }
+    .game-btn-name { font-size:12px; font-weight:700; color:#ccc; }
+    .game-btn.selected .game-btn-name { color:#a855f7; }
+    .game-btn-full { grid-column:span 2; }
+
+    .lobby-bottom { padding:16px 18px; margin-top:auto; }
+    .lobby-status { text-align:center; color:#555; font-size:13px; padding:8px; }
+
+    /* ── GAME COMMON ── */
+    .game-screen { background:#0f0f1a; }
+    .game-content {
+      flex:1; display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      padding:16px;
+    }
+
+    .scoreboard {
+      display:flex; gap:10px; width:100%; max-width:380px; margin-bottom:14px;
+    }
+    .score-card {
+      flex:1; background:rgba(255,255,255,0.05);
+      border-radius:14px; padding:10px; text-align:center;
+      border:1.5px solid rgba(255,255,255,0.07);
+    }
+    .score-card.active-turn { border-color:#a855f7; }
+    .score-n { font-size:11px; color:#666; margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .score-v { font-size:28px; font-weight:900; }
+
+    .turn-chip {
+      padding:8px 20px; border-radius:20px;
+      background:rgba(168,85,247,0.2); border:1px solid rgba(168,85,247,0.4);
+      font-size:13px; font-weight:700; color:#c084fc;
+      margin-bottom:16px; text-align:center;
+    }
+
+    /* ── TIC-TAC-TOE ── */
+    .ttt-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; width:270px; }
+    .ttt-cell {
+      height:82px; border-radius:18px;
+      background:rgba(255,255,255,0.06); border:2px solid rgba(255,255,255,0.08);
+      display:flex; align-items:center; justify-content:center;
+      font-size:38px; cursor:pointer; transition: all .15s;
+    }
+    .ttt-cell:active { transform:scale(.9); }
+    .ttt-cell.x { color:#e94560; }
+    .ttt-cell.o { color:#4fc3f7; }
+    .ttt-cell.win { border-color:#ffd700; background:rgba(255,215,0,0.1); animation: pulse .5s ease; }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+
+    /* ── CONNECT 4 ── */
+    .c4-wrap { background:#0050b3; border-radius:14px; padding:8px; }
+    .c4-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+    .c4-cell {
+      width:38px; height:38px; border-radius:50%;
+      background:#0f0f1a; cursor:pointer; transition: background .2s;
+    }
+    .c4-cell.p1 { background:#e94560; }
+    .c4-cell.p2 { background:#ffd700; }
+    .c4-cell.win { box-shadow:0 0 0 3px #fff; }
+
+    /* ── MEMORY ── */
+    .mem-grid {
+      display:grid; grid-template-columns:repeat(4,1fr);
+      gap:8px; width:100%; max-width:320px;
+    }
+    .mem-card {
+      aspect-ratio:1; border-radius:12px; cursor:pointer;
+      perspective:600px; position:relative;
+    }
+    .mem-inner {
+      width:100%; height:100%; position:relative;
+      transform-style:preserve-3d; transition:transform .35s;
+    }
+    .mem-card.flipped .mem-inner { transform:rotateY(180deg); }
+    .mem-front, .mem-back {
+      position:absolute; inset:0; border-radius:12px;
+      display:flex; align-items:center; justify-content:center;
+      backface-visibility:hidden;
+    }
+    .mem-front { background:rgba(255,255,255,0.07); border:1.5px solid rgba(255,255,255,0.1); font-size:28px; }
+    .mem-back {
+      background:linear-gradient(135deg,#7c3aed,#e94560);
+      transform:rotateY(180deg); font-size:22px; color:rgba(255,255,255,.4);
+    }
+    .mem-card.matched .mem-front { background:rgba(76,175,80,0.2); border-color:#4caf50; }
+
+    /* ── TRIVIA ── */
+    .tri-timer { font-size:38px; font-weight:900; color:#ffd700; margin-bottom:10px; }
+    .tri-q {
+      background:rgba(255,255,255,0.05); border-radius:18px;
+      padding:22px 18px; font-size:17px; font-weight:600;
+      text-align:center; line-height:1.45; width:100%; max-width:380px;
+      margin-bottom:16px; border:1px solid rgba(255,255,255,0.08);
+    }
+    .tri-opts { display:flex; flex-direction:column; gap:9px; width:100%; max-width:380px; }
+    .tri-opt {
+      padding:15px 18px; border-radius:14px;
+      background:rgba(255,255,255,0.06); border:2px solid rgba(255,255,255,0.08);
+      color:#e0e0e0; font-size:15px; cursor:pointer; transition:all .15s; text-align:left;
+    }
+    .tri-opt:active { transform:scale(.97); }
+    .tri-opt.correct { border-color:#4caf50; background:rgba(76,175,80,0.2); color:#81c784; }
+    .tri-opt.wrong { border-color:#e94560; background:rgba(233,69,96,0.15); color:#ef9a9a; }
+    .tri-opt.disabled { opacity:.6; cursor:default; }
+    .tri-sub { font-size:13px; color:#555; text-align:center; margin-top:10px; }
+
+    /* ── BATTLESHIP ── */
+    .bs-grids { display:flex; flex-direction:column; gap:14px; align-items:center; width:100%; }
+    .bs-label { font-size:12px; color:#888; margin-bottom:6px; text-align:center; font-weight:700; }
+    .bs-grid { display:grid; grid-template-columns:repeat(10,1fr); gap:3px; }
+    .bs-cell {
+      width:27px; height:27px; border-radius:4px;
+      background:rgba(79,195,247,0.1); border:1px solid rgba(79,195,247,0.2);
+      display:flex; align-items:center; justify-content:center;
+      font-size:12px; cursor:pointer; transition:background .15s;
+    }
+    .bs-cell.ship { background:rgba(255,255,255,0.18); border-color:rgba(255,255,255,0.3); }
+    .bs-cell.preview { background:rgba(168,85,247,0.35); border-color:#a855f7; }
+    .bs-cell.hit { background:#e94560; border-color:#ff1744; cursor:default; }
+    .bs-cell.miss { background:rgba(79,195,247,0.35); border-color:#4fc3f7; cursor:default; }
+    .bs-cell.disabled { cursor:default; }
+    .bs-ships-left { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:8px; }
+    .bs-ship-item {
+      font-size:11px; padding:4px 10px; border-radius:20px;
+      background:rgba(255,255,255,0.08); color:#ccc; cursor:pointer;
+      border:2px solid transparent; transition:all .15s;
+    }
+    .bs-ship-item.active { border-color:#a855f7; background:rgba(168,85,247,0.2); color:#c084fc; }
+    .bs-ship-item.placed { opacity:.4; cursor:default; text-decoration:line-through; }
+    .bs-dir-btn {
+      padding:8px 16px; border-radius:12px; border:none;
+      background:rgba(255,255,255,0.08); color:#ccc; cursor:pointer; font-size:13px;
+    }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display:none; position:fixed; inset:0;
+      background:rgba(0,0,0,0.85); z-index:999;
+      align-items:center; justify-content:center; padding:20px;
+    }
+    .modal-overlay.show { display:flex; }
+    .modal-box {
+      background:#1a1a2e; border-radius:24px; padding:32px 24px;
+      text-align:center; max-width:320px; width:100%;
+      border:1px solid rgba(255,255,255,0.1);
+    }
+    .modal-icon { font-size:64px; margin-bottom:14px; }
+    .modal-title { font-size:26px; font-weight:900; margin-bottom:6px; }
+    .modal-text { font-size:14px; color:#777; margin-bottom:24px; }
+
+    /* ── TOAST ── */
+    .toast {
+      position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+      background:rgba(0,0,0,0.9); color:#fff; padding:11px 22px;
+      border-radius:24px; font-size:14px; z-index:1000;
+      opacity:0; transition:opacity .25s; pointer-events:none; white-space:nowrap;
+    }
+    .toast.show { opacity:1; }
+
+    /* ── UTIL ── */
+    .gap8 { gap:8px; }
+    .mt8 { margin-top:8px; }
+    .mt12 { margin-top:12px; }
+    .row { display:flex; align-items:center; }
+    .col { display:flex; flex-direction:column; }
+    .center { align-items:center; justify-content:center; }
+    .full { width:100%; }
+    .scroll-y { overflow-y:auto; }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════ WELCOME ════════════════ -->
+<div id="screen-welcome" class="screen active">
+  <div class="logo-area" style="margin-top:48px">
+    <span class="logo-icon">🎮</span>
+    <div class="logo-title">MIS JUEGOS DOMB</div>
+    <div class="logo-sub">Juega en línea con tu pareja o amigos</div>
+  </div>
+  <div class="welcome-card">
+    <div class="mb8"><label class="field-label">Tu nombre</label></div>
+    <input class="field-input mb16" id="inp-name" type="text" placeholder="Ej: Edgar" maxlength="14" autocomplete="off">
+
+    <button class="btn btn-primary mb12" onclick="createRoom()">🏠 Crear sala</button>
+
+    <div class="divider">— o únete a una sala existente —</div>
+
+    <div class="mb8"><label class="field-label">Código de sala</label></div>
+    <input class="field-input mb12" id="inp-code" type="number" placeholder="1234" maxlength="4"
+      style="letter-spacing:6px;font-size:22px;text-align:center;" autocomplete="off">
+    <button class="btn btn-ghost" onclick="joinRoom()">🔗 Unirse a sala</button>
+  </div>
+  <div style="height:32px"></div>
+</div>
+
+<!-- ════════════════ LOBBY ════════════════ -->
+<div id="screen-lobby" class="screen scroll-y">
+  <div class="top-bar">
+    <button class="back-btn" onclick="leaveRoom()">←</button>
+    <span class="top-title">Sala de espera</span>
+  </div>
+
+  <div class="code-box">
+    <div class="code-label">📋 Comparte este código</div>
+    <div class="code-number" id="disp-code">----</div>
+    <div class="code-hint">Tu pareja escribe este número para unirse</div>
+  </div>
+
+  <div class="players-wrap mb12">
+    <div class="section-label">👥 Jugadores</div>
+    <div id="players-list"></div>
+  </div>
+
+  <div class="games-wrap">
+    <div class="section-label">🕹️ Elige el juego</div>
+    <div class="games-grid">
+      <div class="game-btn" id="gb-tictactoe" onclick="pickGame('tictactoe')">
+        <div class="game-btn-icon">⭕</div><div class="game-btn-name">Gato</div>
+      </div>
+      <div class="game-btn" id="gb-connect4" onclick="pickGame('connect4')">
+        <div class="game-btn-icon">🔴</div><div class="game-btn-name">Cuatro en línea</div>
+      </div>
+      <div class="game-btn" id="gb-memory" onclick="pickGame('memory')">
+        <div class="game-btn-icon">🃏</div><div class="game-btn-name">Memoria</div>
+      </div>
+      <div class="game-btn" id="gb-trivia" onclick="pickGame('trivia')">
+        <div class="game-btn-icon">🧠</div><div class="game-btn-name">Trivial</div>
+      </div>
+      <div class="game-btn game-btn-full" id="gb-battleship" onclick="pickGame('battleship')">
+        <div class="game-btn-icon">⚓</div><div class="game-btn-name">Batalla Naval</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lobby-bottom">
+    <button class="btn btn-purple mb8" id="btn-start" style="display:none" onclick="startGame()">🚀 ¡Iniciar juego!</button>
+    <div class="lobby-status" id="lobby-msg">Esperando al segundo jugador...</div>
+  </div>
+</div>
+
+<!-- ════════════════ TIC-TAC-TOE ════════════════ -->
+<div id="screen-tictactoe" class="screen game-screen">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goLobby()">←</button>
+    <span class="top-title">⭕ Gato</span>
+  </div>
+  <div class="game-content">
+    <div class="scoreboard">
+      <div class="score-card" id="ttt-sc1">
+        <div class="score-n" id="ttt-n1">J1</div>
+        <div class="score-v" style="color:#e94560" id="ttt-v1">0</div>
+      </div>
+      <div class="score-card">
+        <div class="score-n">Empates</div>
+        <div class="score-v" style="color:#666" id="ttt-draws">0</div>
+      </div>
+      <div class="score-card" id="ttt-sc2">
+        <div class="score-n" id="ttt-n2">J2</div>
+        <div class="score-v" style="color:#4fc3f7" id="ttt-v2">0</div>
+      </div>
+    </div>
+    <div class="turn-chip" id="ttt-turn">—</div>
+    <div class="ttt-grid" id="ttt-board"></div>
+  </div>
+</div>
+
+<!-- ════════════════ CONNECT 4 ════════════════ -->
+<div id="screen-connect4" class="screen game-screen">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goLobby()">←</button>
+    <span class="top-title">🔴 Cuatro en línea</span>
+  </div>
+  <div class="game-content">
+    <div class="scoreboard" style="max-width:300px">
+      <div class="score-card" id="c4-sc1">
+        <div class="score-n" id="c4-n1">J1</div>
+        <div class="score-v" style="color:#e94560" id="c4-v1">0</div>
+      </div>
+      <div class="score-card" id="c4-sc2">
+        <div class="score-n" id="c4-n2">J2</div>
+        <div class="score-v" style="color:#ffd700" id="c4-v2">0</div>
+      </div>
+    </div>
+    <div class="turn-chip" id="c4-turn">—</div>
+    <div class="c4-wrap">
+      <div class="c4-grid" id="c4-board"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ MEMORY ════════════════ -->
+<div id="screen-memory" class="screen game-screen">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goLobby()">←</button>
+    <span class="top-title">🃏 Memoria</span>
+  </div>
+  <div class="game-content">
+    <div class="scoreboard">
+      <div class="score-card" id="mem-sc1">
+        <div class="score-n" id="mem-n1">J1</div>
+        <div class="score-v" style="color:#e94560" id="mem-v1">0</div>
+      </div>
+      <div class="score-card" id="mem-sc2">
+        <div class="score-n" id="mem-n2">J2</div>
+        <div class="score-v" style="color:#4fc3f7" id="mem-v2">0</div>
+      </div>
+    </div>
+    <div class="turn-chip" id="mem-turn">—</div>
+    <div class="mem-grid" id="mem-board"></div>
+  </div>
+</div>
+
+<!-- ════════════════ TRIVIA ════════════════ -->
+<div id="screen-trivia" class="screen game-screen">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goLobby()">←</button>
+    <span class="top-title">🧠 Trivial</span>
+  </div>
+  <div class="game-content scroll-y">
+    <div class="scoreboard">
+      <div class="score-card" id="tri-sc1">
+        <div class="score-n" id="tri-n1">J1</div>
+        <div class="score-v" style="color:#e94560" id="tri-v1">0</div>
+      </div>
+      <div class="score-card" id="tri-sc2">
+        <div class="score-n" id="tri-n2">J2</div>
+        <div class="score-v" style="color:#4fc3f7" id="tri-v2">0</div>
+      </div>
+    </div>
+    <div class="tri-timer" id="tri-timer">15</div>
+    <div class="tri-q" id="tri-q">Cargando...</div>
+    <div class="tri-opts" id="tri-opts"></div>
+    <div class="tri-sub" id="tri-sub"></div>
+    <div style="height:20px"></div>
+  </div>
+</div>
+
+<!-- ════════════════ BATTLESHIP ════════════════ -->
+<div id="screen-battleship" class="screen game-screen">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goLobby()">←</button>
+    <span class="top-title">⚓ Batalla Naval</span>
+  </div>
+  <div class="game-content scroll-y" id="bs-content" style="justify-content:flex-start;padding-top:12px;">
+    <div class="scoreboard" style="max-width:320px">
+      <div class="score-card" id="bs-sc1">
+        <div class="score-n" id="bs-n1">J1</div>
+        <div class="score-v" style="color:#e94560" id="bs-v1">0</div>
+      </div>
+      <div class="score-card" id="bs-sc2">
+        <div class="score-n" id="bs-n2">J2</div>
+        <div class="score-v" style="color:#4fc3f7" id="bs-v2">0</div>
+      </div>
+    </div>
+    <div class="turn-chip" id="bs-turn">—</div>
+    <div id="bs-body"></div>
+  </div>
+</div>
+
+<!-- ════════════════ MODAL ════════════════ -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <div class="modal-icon" id="m-icon">🏆</div>
+    <div class="modal-title" id="m-title">¡Ganaste!</div>
+    <div class="modal-text" id="m-text">Bien jugado</div>
+    <button class="btn btn-primary mb8" id="m-replay" onclick="replayGame()">🔄 Revancha</button>
+    <button class="btn btn-ghost" onclick="goLobby()">🏠 Ir al lobby</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Firebase SDKs (compat, no npm needed) -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+// ═══════════════════════════════════════════
+//  FIREBASE CONFIG
+// ═══════════════════════════════════════════
+const firebaseConfig = {
+  apiKey: "AIzaSyCPpy1HPgueTgrHqMAx0ULrma2FJrUr3_A",
+  authDomain: "mis-juegos-domb.firebaseapp.com",
+  databaseURL: "https://mis-juegos-domb-default-rtdb.firebaseio.com",
+  projectId: "mis-juegos-domb",
+  storageBucket: "mis-juegos-domb.firebasestorage.app",
+  messagingSenderId: "78973351497",
+  appId: "1:78973351497:web:c81a8d3935a0cc979b3198",
+  measurementId: "G-NJPK8HNH3Z"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+let myId = localStorage.getItem('mjd_id');
+if (!myId) { myId = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); localStorage.setItem('mjd_id', myId); }
+
+let myName = '', roomCode = '', isHost = false;
+let roomRef = null, gdRef = null, gdListener = null, roomListener = null;
+let currentGame = '', p1Id = '', p2Id = '', p1Name = '', p2Name = '';
+let gdLocked = false; // prevent double-writes in memory
+
+// ═══════════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════════
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+function modal(icon, title, text) {
+  document.getElementById('m-icon').textContent = icon;
+  document.getElementById('m-title').textContent = title;
+  document.getElementById('m-text').textContent = text;
+  document.getElementById('modal').classList.add('show');
+}
+function hideModal() { document.getElementById('modal').classList.remove('show'); }
+
+function me()  { return myId === p1Id ? 'p1' : 'p2'; }
+function opp() { return me() === 'p1' ? 'p2' : 'p1'; }
+function iAm(slot) { return me() === slot; }
+function myTurn(turn) { return turn === me(); }
+function oppName() { return me() === 'p1' ? p2Name : p1Name; }
+
+// ═══════════════════════════════════════════
+//  ROOM MANAGEMENT
+// ═══════════════════════════════════════════
+function createRoom() {
+  myName = document.getElementById('inp-name').value.trim();
+  if (!myName) { toast('Escribe tu nombre 😊'); return; }
+  const code = String(Math.floor(1000 + Math.random() * 9000));
+  roomCode = code; isHost = true;
+  p1Id = myId; p1Name = myName;
+  roomRef = db.ref('rooms/' + code);
+  roomRef.set({
+    host: myId, status: 'lobby', game: 'tictactoe',
+    players: { [myId]: { name: myName, slot: 'p1' } },
+    gameData: null
+  }).then(() => {
+    roomRef.onDisconnect().remove();
+    enterLobby();
+  });
+}
+
+function joinRoom() {
+  myName = document.getElementById('inp-name').value.trim();
+  const code = document.getElementById('inp-code').value.trim();
+  if (!myName) { toast('Escribe tu nombre 😊'); return; }
+  if (code.length !== 4) { toast('El código tiene 4 dígitos'); return; }
+  roomRef = db.ref('rooms/' + code);
+  roomRef.once('value').then(snap => {
+    if (!snap.exists()) { toast('Sala no encontrada 🔍'); return; }
+    const d = snap.val();
+    const pls = d.players || {};
+    const ids = Object.keys(pls);
+    if (ids.length >= 2 && !pls[myId]) { toast('Sala llena 😅'); return; }
+    roomCode = code; isHost = false;
+    for (const [id, p] of Object.entries(pls)) {
+      if (p.slot === 'p1') { p1Id = id; p1Name = p.name; }
+    }
+    p2Id = myId; p2Name = myName;
+    roomRef.child('players/' + myId).set({ name: myName, slot: 'p2' });
+    roomRef.child('players/' + myId).onDisconnect().remove();
+    enterLobby();
+  }).catch(() => toast('Error al conectar'));
+}
+
+function enterLobby() {
+  document.getElementById('disp-code').textContent = roomCode;
+  show('lobby');
+  roomListener = roomRef.on('value', snap => {
+    if (!snap.exists()) { leaveRoom(); return; }
+    onRoomData(snap.val());
+  });
+}
+
+function onRoomData(d) {
+  const pls = d.players || {};
+  // Sync player IDs
+  for (const [id, p] of Object.entries(pls)) {
+    if (p.slot === 'p1') { p1Id = id; p1Name = p.name; }
+    if (p.slot === 'p2') { p2Id = id; p2Name = p.name; }
+  }
+  const count = Object.keys(pls).length;
+  currentGame = d.game || 'tictactoe';
+
+  // Render players
+  const list = document.getElementById('players-list');
+  list.innerHTML = '';
+  const avs = ['🦁','🐯','🐻','🦊','🐺','🦅'];
+  let ai = 0;
+  for (const [id, p] of Object.entries(pls)) {
+    const isMe = id === myId;
+    const row = document.createElement('div'); row.className = 'player-row';
+    row.innerHTML = `
+      <span class="p-avatar">${avs[ai++]}</span>
+      <span class="p-name">${p.name}</span>
+      ${d.host===id ? '<span class="p-badge">HOST</span>' : ''}
+      ${isMe ? '<span class="p-you">tú</span>' : ''}
+    `;
+    list.appendChild(row);
+  }
+  if (count < 2) {
+    const row = document.createElement('div'); row.className = 'player-row';
+    row.innerHTML = `<span class="p-waiting">⏳ Esperando segundo jugador...</span>`;
+    list.appendChild(row);
+  }
+
+  // Game selector highlight
+  document.querySelectorAll('.game-btn').forEach(b => b.classList.remove('selected'));
+  const gb = document.getElementById('gb-' + currentGame);
+  if (gb) gb.classList.add('selected');
+
+  // Start button
+  const canStart = isHost && count >= 2;
+  document.getElementById('btn-start').style.display = canStart ? 'flex' : 'none';
+  document.getElementById('lobby-msg').textContent =
+    count < 2 ? 'Esperando segundo jugador...' :
+    isHost ? '¡Elige el juego y empieza!' :
+    `${p1Name} está eligiendo el juego...`;
+
+  // Launch game if started
+  if (d.status === 'playing' && d.gameData) {
+    offGD();
+    launch(d.game, d.gameData);
+  }
+}
+
+function pickGame(g) {
+  if (!isHost) { toast('Solo el host puede elegir el juego'); return; }
+  roomRef.child('game').set(g);
+}
+
+function startGame() {
+  if (!isHost) return;
+  const init = initialState(currentGame);
+  roomRef.update({ status: 'playing', gameData: init });
+}
+
+function leaveRoom() {
+  offGD();
+  if (roomRef) {
+    if (roomListener) roomRef.off('value', roomListener);
+    if (isHost) roomRef.remove();
+    else { roomRef.child('players/' + myId).remove(); roomRef.child('status').set('lobby'); }
+    roomRef = null;
+  }
+  roomCode = ''; p1Id = ''; p2Id = '';
+  hideModal(); show('welcome');
+}
+
+function goLobby() {
+  hideModal(); offGD(); stopTriviaTimer();
+  if (isHost) roomRef.update({ status: 'lobby', gameData: null });
+  bsReset();
+  show('lobby');
+}
+
+function replayGame() {
+  hideModal();
+  const init = initialState(currentGame);
+  roomRef.child('gameData').set(init);
+}
+
+function offGD() {
+  if (gdRef && gdListener) { gdRef.off('value', gdListener); gdListener = null; }
+}
+
+function listenGD(fn) {
+  offGD();
+  gdRef = roomRef.child('gameData');
+  gdListener = gdRef.on('value', snap => { if (snap.exists()) fn(snap.val()); });
+}
+
+// ═══════════════════════════════════════════
+//  GAME LAUNCHER
+// ═══════════════════════════════════════════
+function launch(game, state) {
+  currentGame = game;
+  show(game);
+  gdLocked = false;
+  switch (game) {
+    case 'tictactoe':  renderTTT(state); listenGD(renderTTT); break;
+    case 'connect4':   renderC4(state);  listenGD(renderC4);  break;
+    case 'memory':     renderMem(state); listenGD(renderMem); break;
+    case 'trivia':     renderTri(state); listenGD(renderTri); break;
+    case 'battleship': renderBS(state);  listenGD(renderBS);  break;
+  }
+}
+
+function initialState(game) {
+  switch (game) {
+    case 'tictactoe': return { board: Array(9).fill(null), turn:'p1', sc:{p1:0,p2:0,d:0} };
+    case 'connect4':  return { board: Array(42).fill(null), turn:'p1', sc:{p1:0,p2:0} };
+    case 'memory':    return { cards: shuffleMem(), flipped:[], matched:[], turn:'p1', sc:{p1:0,p2:0}, lock:false };
+    case 'trivia':    return { qi:0, turn:'p1', sc:{p1:0,p2:0}, ans:null };
+    case 'battleship':return { phase:'place', p1s:null, p2s:null, p1sh:[], p2sh:[], turn:'p1', sc:{p1:0,p2:0} };
+  }
+}
+
+// ═══════════════════════════════════════════
+//  ① TIC-TAC-TOE
+// ═══════════════════════════════════════════
+function renderTTT(s) {
+  document.getElementById('ttt-n1').textContent = p1Name;
+  document.getElementById('ttt-n2').textContent = p2Name;
+  document.getElementById('ttt-v1').textContent = s.sc?.p1 || 0;
+  document.getElementById('ttt-v2').textContent = s.sc?.p2 || 0;
+  document.getElementById('ttt-draws').textContent = s.sc?.d || 0;
+  const myTurn = s.turn === me();
+  const sym = me() === 'p1' ? '✕' : '○';
+  document.getElementById('ttt-sc1').classList.toggle('active-turn', s.turn==='p1');
+  document.getElementById('ttt-sc2').classList.toggle('active-turn', s.turn==='p2');
+  document.getElementById('ttt-turn').textContent = myTurn ? `Tu turno ${sym}` : `Turno de ${oppName()}`;
+
+  const win = tttWin(s.board);
+  const board = document.getElementById('ttt-board');
+  board.innerHTML = '';
+  const b = Array.isArray(s.board) ? s.board : Object.values(s.board);
+  b.forEach((v, i) => {
+    const c = document.createElement('div'); c.className = 'ttt-cell' + (v==='p1'?' x':v==='p2'?' o':'');
+    c.textContent = v==='p1'?'✕':v==='p2'?'○':'';
+    if (win?.cells.includes(i)) c.classList.add('win');
+    if (!v && myTurn && !win) c.onclick = () => tttMove(i, s);
+    board.appendChild(c);
+  });
+  if (win) setTimeout(() => {
+    const won = win.winner === me();
+    modal(won?'🏆':'😔', won?'¡Ganaste!':'Perdiste...', won?`+1 punto para ti 🎉`:`${oppName()} gana esta ronda`);
+  }, 400);
+  else if (b.every(v=>v)) setTimeout(() => modal('🤝','¡Empate!','Nadie gana esta ronda'),400);
+}
+function tttMove(i, s) {
+  const b = Array.from(Array.isArray(s.board)?s.board:Object.values(s.board));
+  if (b[i] || s.turn !== me()) return;
+  b[i] = me();
+  const win = tttWin(b); const draw = !win && b.every(v=>v);
+  const sc = {...(s.sc||{p1:0,p2:0,d:0})};
+  if (win) sc[me()] = (sc[me()]||0)+1;
+  else if (draw) sc.d = (sc.d||0)+1;
+  roomRef.child('gameData').update({ board:b, turn:opp(), sc });
+}
+function tttWin(b) {
+  const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const arr = Array.isArray(b)?b:Object.values(b);
+  for (const l of lines) { const [a,x,c]=l; if(arr[a]&&arr[a]===arr[x]&&arr[a]===arr[c]) return{winner:arr[a],cells:l}; }
+  return null;
+}
+
+// ═══════════════════════════════════════════
+//  ② CONNECT 4
+// ═══════════════════════════════════════════
+function renderC4(s) {
+  document.getElementById('c4-n1').textContent = p1Name;
+  document.getElementById('c4-n2').textContent = p2Name;
+  document.getElementById('c4-v1').textContent = s.sc?.p1||0;
+  document.getElementById('c4-v2').textContent = s.sc?.p2||0;
+  const myT = s.turn===me();
+  document.getElementById('c4-sc1').classList.toggle('active-turn', s.turn==='p1');
+  document.getElementById('c4-sc2').classList.toggle('active-turn', s.turn==='p2');
+  document.getElementById('c4-turn').textContent = myT ? `Tu turno ${me()==='p1'?'🔴':'🟡'}` : `Turno de ${oppName()}`;
+
+  const b = Array.isArray(s.board)?[...s.board]:Object.values(s.board);
+  const win = c4Win(b);
+  const grid = document.getElementById('c4-board');
+  grid.innerHTML = '';
+  for (let r=0; r<6; r++) for (let c=0; c<7; c++) {
+    const idx=r*7+c, cell=document.createElement('div'); cell.className='c4-cell';
+    if (b[idx]==='p1') cell.classList.add('p1');
+    if (b[idx]==='p2') cell.classList.add('p2');
+    if (win?.cells.includes(idx)) cell.classList.add('win');
+    if (myT && !win) cell.onclick=()=>c4Drop(c,s);
+    grid.appendChild(cell);
+  }
+  if (win) setTimeout(()=>{ const won=win.winner===me(); modal(won?'🏆':'😔',won?'¡Ganaste!':'Perdiste...',won?'¡Conectaste 4!':'Tu rival conectó 4'); },400);
+  else if (b.every(v=>v)) setTimeout(()=>modal('🤝','¡Empate!','Tablero lleno'),400);
+}
+function c4Drop(col, s) {
+  if (s.turn!==me()) return;
+  const b=Array.isArray(s.board)?[...s.board]:Object.values(s.board);
+  let row=-1; for (let r=5;r>=0;r--) { if(!b[r*7+col]){row=r;break;} }
+  if (row===-1) { toast('Esa columna está llena'); return; }
+  b[row*7+col]=me();
+  const win=c4Win(b); const sc={...(s.sc||{p1:0,p2:0})};
+  if(win) sc[me()]=(sc[me()]||0)+1;
+  roomRef.child('gameData').update({board:b,turn:opp(),sc});
+}
+function c4Win(b) {
+  const dirs=[[0,1],[1,0],[1,1],[1,-1]];
+  for(let r=0;r<6;r++) for(let c=0;c<7;c++) {
+    const v=b[r*7+c]; if(!v) continue;
+    for(const [dr,dc] of dirs) {
+      const cells=[]; for(let i=0;i<4;i++){const nr=r+dr*i,nc=c+dc*i; if(nr<0||nr>5||nc<0||nc>6) break; if(b[nr*7+nc]!==v) break; cells.push(nr*7+nc);}
+      if(cells.length===4) return{winner:v,cells};
+    }
+  }
+  return null;
+}
+
+// ═══════════════════════════════════════════
+//  ③ MEMORY
+// ═══════════════════════════════════════════
+const MEM_EMOJIS=['🎮','🍕','🚀','🌟','🎸','🦁','🌈','🎯','🏆','💎','🎪','🐬','🎨','🌺','🍦','🦋'];
+function shuffleMem() {
+  const p=[...MEM_EMOJIS,...MEM_EMOJIS]; return p.sort(()=>Math.random()-.5);
+}
+
+let memFlipTimer = null;
+function renderMem(s) {
+  document.getElementById('mem-n1').textContent = p1Name;
+  document.getElementById('mem-n2').textContent = p2Name;
+  document.getElementById('mem-v1').textContent = s.sc?.p1||0;
+  document.getElementById('mem-v2').textContent = s.sc?.p2||0;
+  const myT = s.turn===me();
+  document.getElementById('mem-sc1').classList.toggle('active-turn',s.turn==='p1');
+  document.getElementById('mem-sc2').classList.toggle('active-turn',s.turn==='p2');
+  document.getElementById('mem-turn').textContent = myT ? '¡Voltea una carta!' : `Turno de ${oppName()}`;
+
+  const cards = Array.isArray(s.cards)?s.cards:Object.values(s.cards);
+  const flipped = Array.isArray(s.flipped)?s.flipped:Object.values(s.flipped||[]);
+  const matched = Array.isArray(s.matched)?s.matched:Object.values(s.matched||[]);
+
+  const board = document.getElementById('mem-board');
+  board.innerHTML = '';
+  cards.forEach((em, i) => {
+    const isF = flipped.includes(i)||matched.includes(i);
+    const isM = matched.includes(i);
+    const div = document.createElement('div'); div.className='mem-card'+(isF?' flipped':'')+(isM?' matched':'');
+    div.innerHTML = `<div class="mem-inner"><div class="mem-front">${em}</div><div class="mem-back">🎴</div></div>`;
+    if (myT && !isF && !s.lock) div.onclick = () => memFlip(i, s, cards);
+    board.appendChild(div);
+  });
+
+  if (matched.length===32) setTimeout(()=>{
+    const sc=s.sc||{p1:0,p2:0};
+    const won = sc[me()]>sc[opp()] ? 'me' : sc[opp()]>sc[me()] ? 'opp' : 'draw';
+    if(won==='draw') modal('🤝','¡Empate!','Mismo número de pares');
+    else if(won==='me') modal('🏆','¡Ganaste!',`Encontraste ${sc[me()]} pares 🎉`);
+    else modal('😔','Perdiste...',`${oppName()} encontró más pares`);
+  },400);
+}
+
+function memFlip(idx, s, cards) {
+  if (s.lock || gdLocked) return;
+  const fl = Array.isArray(s.flipped)?[...s.flipped]:Object.values(s.flipped||[]);
+  if (fl.includes(idx)) return;
+  if (fl.length>=2) return;
+  fl.push(idx);
+
+  if (fl.length===2) {
+    gdLocked = true;
+    const [a,b2]=fl; const match = cards[a]===cards[b2];
+    roomRef.child('gameData').update({flipped:fl,lock:true});
+    setTimeout(()=>{
+      gdLocked = false;
+      const mt = Array.isArray(s.matched)?[...s.matched]:Object.values(s.matched||[]);
+      const sc = {...(s.sc||{p1:0,p2:0})};
+      if(match){ mt.push(a,b2); sc[me()]=(sc[me()]||0)+1; roomRef.child('gameData').update({flipped:[],matched:mt,sc,lock:false}); }
+      else { roomRef.child('gameData').update({flipped:[],turn:opp(),lock:false}); }
+    },1000);
+  } else {
+    roomRef.child('gameData').update({flipped:fl});
+  }
+}
+
+// ═══════════════════════════════════════════
+//  ④ TRIVIA
+// ═══════════════════════════════════════════
+const TRIVIA=[
+  {q:'¿Capital de México?',o:['Guadalajara','Ciudad de México','Monterrey','Puebla'],a:1},
+  {q:'¿Cuántos colores tiene el arcoíris?',o:['5','6','7','8'],a:2},
+  {q:'¿En qué continente está Brasil?',o:['África','Oceanía','Asia','América del Sur'],a:3},
+  {q:'¿Quién pintó la Mona Lisa?',o:['Miguel Ángel','Leonardo da Vinci','Rafael','Picasso'],a:1},
+  {q:'¿Cuántos jugadores tiene un equipo de fútbol?',o:['9','10','11','12'],a:2},
+  {q:'¿Cuál es el océano más grande?',o:['Atlántico','Índico','Ártico','Pacífico'],a:3},
+  {q:'¿Qué planeta está más cerca del Sol?',o:['Venus','Mercurio','Marte','Tierra'],a:1},
+  {q:'¿Cuántos huesos tiene el cuerpo humano adulto?',o:['206','186','256','226'],a:0},
+  {q:'¿Cuál es el animal terrestre más rápido?',o:['León','Guepardo','Avestruz','Caballo'],a:1},
+  {q:'¿Cuántos estados tiene México?',o:['28','30','31','32'],a:2},
+  {q:'¿En qué año llegó el hombre a la Luna?',o:['1965','1967','1969','1971'],a:2},
+  {q:'¿Cuál es la moneda de Japón?',o:['Won','Dólar','Yuan','Yen'],a:3},
+  {q:'¿Qué gas usan las plantas en la fotosíntesis?',o:['Oxígeno','Nitrógeno','CO₂','Helio'],a:2},
+  {q:'¿Cuántos centímetros tiene un metro?',o:['10','100','1000','10000'],a:1},
+  {q:'¿La lengua más hablada en el mundo?',o:['Inglés','Español','Mandarín','Hindi'],a:2},
+  {q:'¿El país más grande del mundo?',o:['Canadá','China','EE.UU.','Rusia'],a:3},
+  {q:'¿Cuántos lados tiene un hexágono?',o:['5','6','7','8'],a:1},
+  {q:'¿En qué país nació el sushi?',o:['China','Corea','Japón','Tailandia'],a:2},
+  {q:'¿Cuántos jugadores tiene el básquetbol?',o:['4','5','6','7'],a:1},
+  {q:'¿Cuántos planetas tiene el sistema solar?',o:['7','8','9','10'],a:1},
+  {q:'¿Qué celebra México el 16 de septiembre?',o:['Revolución','Independencia','Año Nuevo','Navidad'],a:1},
+  {q:'¿Cuál es el instrumento más grande de la orquesta?',o:['Violín','Cello','Contrabajo','Viola'],a:2},
+  {q:'¿Cuántos minutos tiene una hora?',o:['30','45','60','90'],a:2},
+  {q:'¿El mamífero marino más grande?',o:['Tiburón','Delfín','Ballena azul','Orca'],a:2},
+  {q:'¿En qué país está la Torre Eiffel?',o:['Italia','España','Alemania','Francia'],a:3},
+];
+
+let triTimer=null, triTimeLeft=15;
+function stopTriviaTimer(){ if(triTimer){clearInterval(triTimer);triTimer=null;} }
+
+function renderTri(s) {
+  document.getElementById('tri-n1').textContent=p1Name;
+  document.getElementById('tri-n2').textContent=p2Name;
+  document.getElementById('tri-v1').textContent=s.sc?.p1||0;
+  document.getElementById('tri-v2').textContent=s.sc?.p2||0;
+  document.getElementById('tri-sc1').classList.toggle('active-turn',s.turn==='p1');
+  document.getElementById('tri-sc2').classList.toggle('active-turn',s.turn==='p2');
+
+  const q=TRIVIA[s.qi%TRIVIA.length];
+  document.getElementById('tri-q').textContent=q.q;
+
+  const myT=s.turn===me();
+  const answered=s.ans!=null;
+
+  document.getElementById('tri-sub').textContent=
+    answered ? '' : myT ? '⏰ ¡Responde antes de que acabe el tiempo!' : `⏳ ${oppName()} está respondiendo...`;
+
+  const opts=document.getElementById('tri-opts');
+  opts.innerHTML='';
+  q.o.forEach((op,i)=>{
+    const btn=document.createElement('button'); btn.className='tri-opt';
+    btn.textContent=op;
+    if(answered){
+      if(i===q.a) btn.classList.add('correct');
+      else if(i===s.ans && s.ans!==q.a) btn.classList.add('wrong');
+      btn.classList.add('disabled');
+    } else if(myT){
+      btn.onclick=()=>triAnswer(i,s,q.a);
+    } else {
+      btn.classList.add('disabled');
+    }
+    opts.appendChild(btn);
+  });
+
+  stopTriviaTimer();
+  if(myT && !answered){
+    triTimeLeft=15;
+    document.getElementById('tri-timer').textContent=15;
+    triTimer=setInterval(()=>{
+      triTimeLeft--;
+      document.getElementById('tri-timer').textContent=triTimeLeft;
+      if(triTimeLeft<=0){ stopTriviaTimer(); triAnswer(-1,s,q.a); }
+    },1000);
+  } else {
+    document.getElementById('tri-timer').textContent = answered ? '' : '⏳';
+  }
+}
+
+function triAnswer(chosen, s, correct) {
+  stopTriviaTimer();
+  const sc={...(s.sc||{p1:0,p2:0})};
+  if(chosen===correct) sc[me()]=(sc[me()]||0)+1;
+  roomRef.child('gameData').update({ans:chosen,sc});
+  setTimeout(()=>{
+    const nextQI=s.qi+1;
+    if(nextQI>=TRIVIA.length){
+      const won=sc[me()]>sc[opp()]?'me':sc[opp()]>sc[me()]?'opp':'draw';
+      roomRef.child('gameData').update({qi:nextQI,ans:null,turn:opp(),sc});
+      setTimeout(()=>{
+        if(won==='draw') modal('🤝','¡Empate!',`${sc[me()]} puntos cada uno`);
+        else if(won==='me') modal('🏆','¡Ganaste!',`${sc[me()]} vs ${sc[opp()]} preguntas`);
+        else modal('😔','Perdiste...',`${sc[opp()]} vs ${sc[me()]}... ¡Revancha!`);
+      },600);
+    } else {
+      roomRef.child('gameData').update({qi:nextQI,ans:null,turn:opp(),sc});
+    }
+  },1600);
+}
+
+// ═══════════════════════════════════════════
+//  ⑤ BATALLA NAVAL
+// ═══════════════════════════════════════════
+const SHIPS=[{n:'Portaaviones',s:5},{n:'Acorazado',s:4},{n:'Crucero',s:3},{n:'Destructor',s:2},{n:'Submarino',s:1}];
+const TOTAL_SHIP_CELLS=15;
+let bsMyGrid=Array(100).fill(null); // 'ShipName' or null
+let bsSelShip=null; // {n,s}
+let bsHoriz=true;
+let bsPlaced={}; // {shipName: true}
+
+function bsReset(){ bsMyGrid=Array(100).fill(null); bsSelShip=null; bsHoriz=true; bsPlaced={}; }
+
+function renderBS(s) {
+  document.getElementById('bs-n1').textContent=p1Name;
+  document.getElementById('bs-n2').textContent=p2Name;
+  const myShots=(Array.isArray(s[me()+'sh'])?s[me()+'sh']:Object.values(s[me()+'sh']||[]));
+  const oppShots=(Array.isArray(s[opp()+'sh'])?s[opp()+'sh']:Object.values(s[opp()+'sh']||[]));
+  document.getElementById('bs-v1').textContent=myShots.filter(x=>x.h).length;
+  document.getElementById('bs-v2').textContent=oppShots.filter(x=>x.h).length;
+
+  if(s.phase==='place'){
+    const myKey=me()+'s';
+    if(s[myKey]){
+      document.getElementById('bs-turn').textContent='⏳ Esperando a tu rival...';
+      document.getElementById('bs-body').innerHTML=`<p style="color:#555;text-align:center;padding:30px">Tus barcos están colocados.<br>Esperando que tu rival los coloque...</p>`;
+    } else {
+      document.getElementById('bs-turn').textContent='📍 Coloca tus barcos';
+      renderBSPlace(s);
+    }
+  } else {
+    const myT=s.turn===me();
+    document.getElementById('bs-sc1').classList.toggle('active-turn',s.turn==='p1');
+    document.getElementById('bs-sc2').classList.toggle('active-turn',s.turn==='p2');
+    document.getElementById('bs-turn').textContent=myT?'🎯 ¡Tu turno! Dispara en el mar rival':`⏳ Turno de ${oppName()}`;
+    renderBSBattle(s,myT);
+  }
+}
+
+function renderBSPlace(s) {
+  const body=document.getElementById('bs-body');
+  const allPlaced=Object.keys(bsPlaced).length>=SHIPS.length;
+
+  let html=`
+    <div style="display:flex;gap:8px;justify-content:center;margin-bottom:10px;flex-wrap:wrap">
+      ${SHIPS.map(sh=>`<div class="bs-ship-item${bsSelShip?.n===sh.n?' active':''}${bsPlaced[sh.n]?' placed':''}"
+        onclick="bsSelShip='${JSON.stringify(sh).replace(/"/g,"'")}'; bsSelectShip(this,'${sh.n}')" data-ship="${sh.n}">
+        ${'⬛'.repeat(sh.s)} ${sh.n}(${sh.s})</div>`).join('')}
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-bottom:10px">
+      <button class="bs-dir-btn" onclick="bsHoriz=!bsHoriz;renderBSPlaceGrid()" id="bs-dir-btn">
+        ${bsHoriz?'↔️ Horizontal':'↕️ Vertical'}
+      </button>
+    </div>
+    <div class="bs-label">Tu tablero — toca para colocar barcos</div>
+    <div class="bs-grid" id="bs-place-grid"></div>
+    <div style="margin-top:14px">
+      ${allPlaced?`<button class="btn btn-purple" onclick="bsConfirmPlace()" style="max-width:280px">✅ ¡Listo! Confirmar colocación</button>`:
+      `<p style="color:#555;font-size:12px;text-align:center">Selecciona un barco y toca el tablero para colocarlo</p>`}
+    </div>`;
+  body.innerHTML=html;
+  renderBSPlaceGrid();
+}
+
+function bsSelectShip(el, name) {
+  if(bsPlaced[name]) return;
+  bsSelShip=SHIPS.find(s=>s.n===name)||null;
+  document.querySelectorAll('.bs-ship-item').forEach(e=>e.classList.remove('active'));
+  if(!bsPlaced[name]) el.classList.add('active');
+}
+
+function renderBSPlaceGrid() {
+  const g=document.getElementById('bs-place-grid'); if(!g) return;
+  g.innerHTML='';
+  for(let i=0;i<100;i++){
+    const c=document.createElement('div'); c.className='bs-cell';
+    if(bsMyGrid[i]) c.classList.add('ship');
+    c.onmouseenter=()=>bsHoverGrid(i);
+    c.onmouseleave=()=>renderBSPlaceGrid();
+    c.onclick=()=>bsPlaceShip(i);
+    c.ontouchstart=(e)=>{e.preventDefault();bsPlaceShip(i);};
+    g.appendChild(c);
+  }
+}
+
+function bsHoverGrid(startIdx) {
+  if(!bsSelShip || bsPlaced[bsSelShip.n]) return;
+  const cells=document.getElementById('bs-place-grid')?.children;
+  if(!cells) return;
+  const valid=bsCanPlace(startIdx,bsSelShip.s,bsHoriz);
+  const idxs=bsCells(startIdx,bsSelShip.s,bsHoriz);
+  for(let i=0;i<100;i++) cells[i]?.classList.remove('preview');
+  if(valid) idxs.forEach(i=>cells[i]?.classList.add('preview'));
+}
+
+function bsCells(start,size,horiz){
+  const cells=[]; const row=Math.floor(start/10),col=start%10;
+  for(let i=0;i<size;i++){
+    const idx=horiz?row*10+col+i:(row+i)*10+col;
+    cells.push(idx);
+  }
+  return cells;
+}
+function bsCanPlace(start,size,horiz){
+  const row=Math.floor(start/10),col=start%10;
+  if(horiz && col+size>10) return false;
+  if(!horiz && row+size>10) return false;
+  const cells=bsCells(start,size,horiz);
+  return cells.every(i=>!bsMyGrid[i]);
+}
+function bsPlaceShip(startIdx){
+  if(!bsSelShip || bsPlaced[bsSelShip.n]) return;
+  if(!bsCanPlace(startIdx,bsSelShip.s,bsHoriz)){ toast('No cabe ahí 🚫'); return; }
+  const cells=bsCells(startIdx,bsSelShip.s,bsHoriz);
+  cells.forEach(i=>bsMyGrid[i]=bsSelShip.n);
+  bsPlaced[bsSelShip.n]=true;
+  bsSelShip=null;
+  // find next unplaced
+  const next=SHIPS.find(s=>!bsPlaced[s.n]);
+  if(next) bsSelShip=next;
+  const fakeS={phase:'place',[me()+'s']:null};
+  renderBSPlace(fakeS);
+}
+
+function bsConfirmPlace(){
+  const key=me()+'s';
+  roomRef.child('gameData/'+key).set(Array.from(bsMyGrid)).then(()=>{
+    roomRef.child('gameData').once('value').then(snap=>{
+      const d=snap.val();
+      if(d.p1s && d.p2s) roomRef.child('gameData').update({phase:'battle',turn:'p1'});
+    });
+  });
+}
+
+function renderBSBattle(s,myT){
+  const myShots=(Array.isArray(s[me()+'sh'])?s[me()+'sh']:Object.values(s[me()+'sh']||[]));
+  const oppShots=(Array.isArray(s[opp()+'sh'])?s[opp()+'sh']:Object.values(s[opp()+'sh']||[]));
+  const myShips=(Array.isArray(s[me()+'s'])?s[me()+'s']:Object.values(s[me()+'s']||[]));
+  const oppShips=(Array.isArray(s[opp()+'s'])?s[opp()+'s']:Object.values(s[opp()+'s']||[]));
+
+  let html=`
+    <div class="bs-grids">
+      <div>
+        <div class="bs-label">🎯 Mar rival — dispara aquí ${myT?'':'(espera tu turno)'}</div>
+        <div class="bs-grid" id="bs-att"></div>
+      </div>
+      <div>
+        <div class="bs-label">🛡️ Tu flota</div>
+        <div class="bs-grid" id="bs-def"></div>
+      </div>
+    </div>`;
+  document.getElementById('bs-body').innerHTML=html;
+
+  // Attack grid
+  const att=document.getElementById('bs-att');
+  for(let i=0;i<100;i++){
+    const c=document.createElement('div'); c.className='bs-cell';
+    const shot=myShots.find(x=>x.i===i);
+    if(shot){ c.classList.add(shot.h?'hit':'miss'); c.textContent=shot.h?'💥':'·'; c.classList.add('disabled'); }
+    else if(myT){ c.onclick=()=>bsFire(i,s,oppShips,myShots); }
+    att.appendChild(c);
+  }
+
+  // Defense grid
+  const def=document.getElementById('bs-def');
+  for(let i=0;i<100;i++){
+    const c=document.createElement('div'); c.className='bs-cell disabled';
+    if(myShips[i]) c.classList.add('ship');
+    const shot=oppShots.find(x=>x.i===i);
+    if(shot){ c.classList.add(shot.h?'hit':'miss'); c.textContent=shot.h?'💥':'·'; }
+    def.appendChild(c);
+  }
+}
+
+function bsFire(idx,s,oppShips,myShots){
+  if(s.turn!==me()) return;
+  const mySh=[...myShots]; if(mySh.find(x=>x.i===idx)){toast('Ya disparaste ahí');return;}
+  const hit=!!oppShips[idx];
+  mySh.push({i:idx,h:hit});
+  toast(hit?'💥 ¡Tocado!':'💧 ¡Agua!');
+  const totalHits=mySh.filter(x=>x.h).length;
+  const key=me()+'sh';
+  const update={[key]:mySh};
+  if(!hit) update.turn=opp();
+  roomRef.child('gameData').update(update);
+  if(totalHits>=TOTAL_SHIP_CELLS){
+    setTimeout(()=>modal('🏆','¡Ganaste!','¡Hundiste toda la flota enemiga! ⚓💥'),400);
+  }
+}
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+document.getElementById('inp-code').addEventListener('input',function(){
+  this.value=this.value.replace(/\D/g,'').slice(0,4);
+});
+document.getElementById('inp-name').addEventListener('keyup',e=>{ if(e.key==='Enter') createRoom(); });
+</script>
+</body>
+</html>
